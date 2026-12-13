@@ -43,7 +43,22 @@ The server binds to `127.0.0.1` and runs one job at a time.
 Banned Downloads has no login by default, and anyone who can reach it can queue
 downloads onto your disk and read files from the output folder. So before
 exposing it, set a token — every request then needs `?token=...` (remembered in
-a cookie afterwards) or an `X-Banned-Token` header:
+a cookie afterwards) or an `X-Banned-Token` header.
+
+**The quick way — `./tunnel.sh`.** The bundled helper does all of it for you:
+it mints a random token, starts the app, opens a free public Cloudflare quick
+tunnel, and prints the public link with the token already on the end.
+
+```bash
+./tunnel.sh
+```
+
+It needs `cloudflared` (`brew install cloudflared`). The link is public, so
+share the whole thing — the `?token=…` on the end is the password. Downloads
+run on this machine, so keep it awake; press Ctrl+C to stop the app and the
+tunnel together.
+
+**By hand.** Start the app with a token:
 
 ```bash
 BANNED_TOKEN=$(python3 -c "import secrets;print(secrets.token_urlsafe(16))") python app.py
