@@ -1,4 +1,4 @@
-# Yoink
+# Banned Downloads
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -40,13 +40,13 @@ The server binds to `127.0.0.1` and runs one job at a time.
 
 ### Sharing it on a public URL
 
-Yoink has no login by default, and anyone who can reach it can queue downloads
-onto your disk and read files from the output folder. So before exposing it,
-set a token — every request then needs `?token=...` (remembered in a cookie
-afterwards) or an `X-Yoink-Token` header:
+Banned Downloads has no login by default, and anyone who can reach it can queue
+downloads onto your disk and read files from the output folder. So before
+exposing it, set a token — every request then needs `?token=...` (remembered in
+a cookie afterwards) or an `X-Banned-Token` header:
 
 ```bash
-YOINK_TOKEN=$(python3 -c "import secrets;print(secrets.token_urlsafe(16))") python app.py
+BANNED_TOKEN=$(python3 -c "import secrets;print(secrets.token_urlsafe(16))") python app.py
 ```
 
 The startup banner prints the URL with the token already in it. Then tunnel
@@ -60,11 +60,11 @@ brew install cloudflared && cloudflared tunnel --url http://localhost:5000
 That prints a random `https://….trycloudflare.com` URL that stays up as long
 as the command runs. Share the URL *with* the `?token=…` on the end.
 
-For LAN access instead of a tunnel, bind wider — Yoink warns loudly if you do
-this without a token:
+For LAN access instead of a tunnel, bind wider — Banned Downloads warns loudly
+if you do this without a token:
 
 ```bash
-HOST=0.0.0.0 YOINK_TOKEN=... python app.py
+HOST=0.0.0.0 BANNED_TOKEN=... python app.py
 ```
 
 **Why a tunnel rather than deploying to a host:** YouTube aggressively blocks
@@ -133,12 +133,12 @@ Works on standalone video URLs too — no `list=` parameter needed.
 ## Download folder
 
 The folder is set in the UI — type a path (or pick an existing one from the
-dropdown) and hit **Save as default**; it's remembered in `yoink.config.json`
+dropdown) and hit **Save as default**; it's remembered in `banned.config.json`
 and used by the CLI scripts too, so `--out` becomes optional. **Open** reveals
 it in Finder. Editing the field without saving applies to that run only.
 
 Precedence, highest first: an explicit `--out` / UI value, then the
-`YOINK_OUT` environment variable, then `yoink.config.json`, then `downloads`.
+`BANNED_OUT` environment variable, then `banned.config.json`, then `downloads`.
 
 Relative paths resolve against the project directory, not your shell's cwd, so
 the UI and CLI always agree on where `downloads` is.

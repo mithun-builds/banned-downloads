@@ -9,7 +9,7 @@ Usage:
 
 Output:
     Writes one .txt file per video into the configured download folder
-    (./downloads/ unless changed in yoink.config.json or via --out), named
+    (./downloads/ unless changed in banned.config.json or via --out), named
     "<index>_<video_id>_<title>.txt", plus a playlist_index.json listing all
     videos found (title, id, url) so you can see what's in the full playlist
     even if you only fetch a subset.
@@ -22,6 +22,7 @@ import re
 import sys
 import time
 
+import requests
 import yt_dlp
 from youtube_transcript_api import YouTubeTranscriptApi
 from youtube_transcript_api._errors import (
@@ -110,19 +111,74 @@ def _entry_url(entry: dict, vid: str, fallback: str = None) -> str:
     return f"https://www.youtube.com/watch?v={vid}"
 
 
+#  Upstream hiccups that succeed on a retry. YouTube's timedtext endpoint
+#  returns sporadic 502s for videos that do have transcripts, so treating
+#  these as permanent silently skips fetchable content.
+TRANSIENT_HINTS = (
+    "500", "502", "503", "504",
+    "bad gateway", "service unavailable", "gateway time-out", "gateway timeout",
+    "internal server error", "connection reset", "connection aborted",
+    "timed out", "temporary failure", "remote end closed",
+)
+
+
+#  requests applies NO default timeout, so a stalled read blocks forever:
+#  the job sits on "fetching" with no error, no progress, and Stop cannot
+#  interrupt it because it only takes effect between videos.
+HTTP_TIMEOUT = 30
+
+
+class _TimeoutSession(requests.Session):
+    """Session that puts a ceiling on every request it makes."""
+
+    def request(self, *args, **kwargs):
+        kwargs.setdefault("timeout", HTTP_TIMEOUT)
+        return super().request(*args, **kwargs)
+
+
+def _is_transient(ex) -> bool:
+    # IP blocks are NOT transient in this sense -- the caller backs off far
+    # longer for those, so they must propagate rather than be retried here.
+    if isinstance(ex, (RequestBlocked, IpBlocked)):
+        return False
+    return any(h in str(ex).lower() for h in TRANSIENT_HINTS)
+
+
+def _retry_transient(fn, attempts: int = 3, delay: float = 2.0):
+    """Call fn(), retrying only transient upstream failures.
+
+    Anything else -- a missing transcript, a disabled one, an IP block --
+    raises immediately so the existing handlers classify it correctly.
+    """
+    last = None
+    for i in range(attempts):
+        try:
+            return fn()
+        except Exception as ex:
+            if not _is_transient(ex):
+                raise
+            last = ex
+            if i < attempts - 1:
+                time.sleep(delay * (i + 1))  # 2s, then 4s
+    raise last
+
+
 def fetch_transcript_text(video_id: str, languages=("en", "en-US", "en-GB", "hi")):
     """Fetch transcript, preferring manually created ones, falling back to
     auto-generated, then to any available translated transcript.
+
+    Transient upstream errors (5xx, dropped connections) are retried a few
+    times internally; callers only see the final outcome.
 
     Returns (text, error_message, was_rate_limited). was_rate_limited is True
     only when YouTube's own IP-block/request-block exceptions are raised, so
     callers can decide to back off/retry precisely (rather than guessing from
     error text).
     """
-    ytt_api = YouTubeTranscriptApi()
+    ytt_api = YouTubeTranscriptApi(http_client=_TimeoutSession())
 
     try:
-        transcript_list = ytt_api.list(video_id)
+        transcript_list = _retry_transient(lambda: ytt_api.list(video_id))
     except (RequestBlocked, IpBlocked) as ex:
         return None, f"Rate-limited/IP-blocked ({ex.__class__.__name__})", True
     except (TranscriptsDisabled, VideoUnavailable) as ex:
@@ -147,11 +203,12 @@ def fetch_transcript_text(video_id: str, languages=("en", "en-US", "en-GB", "hi"
         return None, "No transcript found in requested or fallback languages", False
 
     try:
-        fetched = transcript.fetch()
+        fetched = _retry_transient(lambda: transcript.fetch())
     except (RequestBlocked, IpBlocked) as ex:
         return None, f"Rate-limited/IP-blocked ({ex.__class__.__name__})", True
     except Exception as ex:
-        return None, f"Fetch failed: {ex}", False
+        # keep the message to one line -- the library's is a paragraph long
+        return None, f"Fetch failed: {str(ex).strip().splitlines()[0][:160]}", False
 
     text = " ".join(snippet.text for snippet in fetched)
     return text, None, False
@@ -343,7 +400,7 @@ Examples:
     )
     parser.add_argument(
         "--out", default=default_out(),
-        help="Output directory (default: the folder configured in yoink.config.json)",
+        help="Output directory (default: the folder configured in banned.config.json)",
     )
     parser.add_argument(
         "--delay", type=float, default=4.0,

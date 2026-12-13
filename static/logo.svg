@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 112" role="img" aria-label="banned downloads">
+  <rect x="2" y="2" width="180" height="108" rx="16" fill="#ffdf1a" stroke="#141414" stroke-width="3"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="800" fill="#d92b1f">
+    <text x="32" y="55" font-size="34" letter-spacing="0">banned</text>
+    <text x="32" y="85" font-size="22.6" letter-spacing="0">downloads</text>
+  </g>
+  <g fill="none" stroke="#d92b1f" stroke-width="4">
+    <path d="M24 42 V24 H46"/>
+    <path d="M160 70 V88 H138"/>
+  </g>
+</svg>

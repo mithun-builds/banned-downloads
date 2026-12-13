@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Yoink</title>
+<title>Banned Downloads</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #f7f8fa;
@@ -63,10 +67,10 @@
   * { box-sizing: border-box; min-width: 0; }
   body {
     margin: 0; background: var(--bg); color: var(--text);
-    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+    font: 17px/1.5 var(--ui);
     -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 1140px; margin: 0 auto; padding: 28px 22px 72px; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 30px 18px 72px; }
 
   /* ---------------------------------------------------------- header */
   header { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
@@ -234,36 +238,233 @@
            font-size: 14.5px; line-height: 1.7; overflow-wrap: anywhere; }
 
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  /* =========================================================== FUNK LAYER
+     Clean red skin, Space Grotesk, no blocks: a red page, soft rounded cream
+     cards, a bold shadow-free cream wordmark with yellow brackets, and red &
+     white buttons. Palette: red / cream / yellow accent / ink text. */
+  :root {
+    --ui: "Space Grotesk", "Avenir Next", "Helvetica Neue", system-ui, -apple-system, Arial, sans-serif;
+    --bg: #e5322a; --surface: #fffaf1; --sunken: #f6edde;
+    --line: #ece1cf; --line-soft: #f1e9da;
+    --text: #1c1a17; --text-2: #6a5f52; --muted: #a2927f;
+    --accent: #d82a1d; --accent-ink: #b11f14; --accent-soft: #fbe3df;
+    --pop: #ffd21a; --cream: #fff3dc;
+    --r: 16px; --r-sm: 11px;
+    --soft: 0 10px 28px rgba(80,8,2,.20);
+    --soft-sm: 0 4px 14px rgba(80,8,2,.16);
+  }
+  :root, :root[data-theme="dark"] {
+    --bg: #e5322a; --surface: #fffaf1; --sunken: #f6edde;
+    --line: #ece1cf; --line-soft: #f1e9da;
+    --text: #1c1a17; --text-2: #6a5f52; --muted: #a2927f;
+    --accent: #d82a1d; --accent-ink: #b11f14; --accent-soft: #fbe3df;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #e5322a; --surface: #fffaf1; --sunken: #f6edde;
+      --line: #ece1cf; --line-soft: #f1e9da;
+      --text: #1c1a17; --text-2: #6a5f52; --muted: #a2927f;
+      --accent: #d82a1d; --accent-ink: #b11f14; --accent-soft: #fbe3df;
+    }
+  }
+
+  body {
+    background-color: var(--bg);
+    background-image: radial-gradient(rgba(255,255,255,.09) 1.6px, transparent 1.6px);
+    background-size: 22px 22px;
+  }
+
+  /* ============================================================= HEADER
+     Centered stack on the red page, no block: bold cream wordmark with yellow
+     brackets, mode switcher, Queue / Files triggers, tagline + status. */
+  .appbar { background: none; border: none; box-shadow: none; padding: 6px 0 2px;
+    margin-bottom: 22px; display: flex; flex-direction: column; align-items: center;
+    gap: 18px; text-align: center; }
+
+  .logo { position: relative; display: inline-block; flex: none; padding: 9px 20px; margin-bottom: 10px; }
+  .logo-wm { display: flex; flex-direction: column; align-items: center;
+    line-height: 1; font-family: "Anton", var(--ui); font-weight: 400; color: var(--cream);
+    letter-spacing: 0.005em; }
+  .logo .l1 { font-size: 47px; }
+  .logo .l2 { font-size: 30.5px; margin-top: 4px; }
+  .logo::before, .logo::after { content: ""; position: absolute;
+    width: 18px; height: 18px; border: 4px solid var(--pop); }
+  .logo::before { top: 0; left: 0; border-right: none; border-bottom: none; }
+  .logo::after { bottom: 0; right: 0; border-left: none; border-top: none; }
+
+  /* labelled nav sections */
+  .navsec { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+  .seclabel { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 320px;
+    color: rgba(255,243,220,.82); font-family: "Anton", var(--ui); font-size: 14px; font-weight: 400;
+    letter-spacing: 0.14em; text-transform: uppercase; }
+  .seclabel span { flex: none; }
+  .seclabel::before, .seclabel::after { content: ""; flex: 1; height: 2px;
+    background: rgba(255,243,220,.32); border-radius: 2px; }
+
+  /* mode switcher row */
+  .modes { display: flex; gap: 9px; flex-wrap: wrap; justify-content: center; }
+  .mtab { font: inherit; font-weight: 600; font-size: 15px; cursor: pointer;
+    padding: 9px 18px; border-radius: 99px; color: var(--accent);
+    background: var(--surface); border: 2px solid transparent; box-shadow: var(--soft-sm);
+    transition: transform .12s, background .12s; }
+  .mtab:hover:not([aria-selected="true"]) { background: var(--accent); color: #fff; transform: translateY(-2px); }
+  .mtab[aria-selected="true"], .navbtn.is-open { background: var(--accent); color: #fff; border-color: var(--cream); }
+  .navbtn.is-open .navcount { background: #fff; color: var(--accent); }
+
+  /* Queue / Files popup triggers row */
+  .navrow { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .navbtn { font: inherit; font-weight: 600; font-size: 15px; cursor: pointer;
+    padding: 9px 18px; border-radius: 99px; color: var(--accent);
+    background: var(--surface); border: 2px solid transparent; box-shadow: var(--soft-sm);
+    display: inline-flex; align-items: center; gap: 8px; transition: transform .12s, background .12s; }
+  .navbtn:hover { background: var(--accent); color: #fff; transform: translateY(-2px); }
+  .navbtn:hover .navcount { background: #fff; color: var(--accent); }
+  .navcount { font-size: 12px; font-weight: 700; min-width: 20px; padding: 1px 6px;
+    border-radius: 99px; background: var(--accent); color: #fff; }
+
+  /* tagline + status row */
+  .subrow { display: flex; align-items: center; justify-content: center;
+    gap: 10px; flex-wrap: wrap; margin-top: 2px; max-width: 100%; }
+  .appbar .tagline { display: block; flex: 0 1 auto; min-width: 0; max-width: 100%;
+    white-space: normal; line-height: 1.4; font-size: 14px; font-weight: 500; color: var(--cream); }
+
+  /* ---- narrow-column responsive polish ---- */
+  .folder-row { flex-wrap: wrap; }
+  .folder-row input { flex: 1 1 170px; }
+
+  /* ---- soft rounded cards (no blocks) ---- */
+  .card { background: var(--surface); border: none;
+    border-radius: var(--r); box-shadow: var(--soft); }
+  .card-pad { padding: 24px; }
+
+  /* ---- labels ---- */
+  label, .picks-label, .phead h2, .dhead h3 { font-family: "Anton", var(--ui); font-weight: 400;
+    letter-spacing: 0.055em; font-size: 14px; }
+  label, .picks-label, .phead h2 { color: var(--muted); }
+  .dhead h3 { color: var(--text); font-size: 15px; }
+  /* info icon with hover/tap tooltip */
+  label:has(.info) { display: flex; align-items: center; }
+  .info { position: relative; display: inline-flex; align-items: center; justify-content: center;
+    flex: none; width: 15px; height: 15px; margin-left: 5px; padding: 0;
+    border: 1.5px solid var(--muted); border-radius: 50%; background: none; color: var(--text-2);
+    font-family: var(--ui); font-weight: 700; font-style: italic; font-size: 10px; line-height: 1;
+    letter-spacing: 0; cursor: help; transition: color .12s, border-color .12s; }
+  .info:hover, .info:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; box-shadow: none; }
+  .info::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 9px);
+    transform: translateX(-50%); width: max-content; max-width: 210px; text-align: left;
+    background: #2a231d; color: #fff6ea; font-family: var(--ui); font-weight: 500; font-style: normal;
+    font-size: 11.5px; line-height: 1.4; letter-spacing: 0; padding: 8px 11px; border-radius: 9px;
+    box-shadow: 0 10px 24px rgba(40,4,0,.35); opacity: 0; visibility: hidden; transition: opacity .12s;
+    pointer-events: none; z-index: 10; }
+  .info::before { content: ""; position: absolute; left: 50%; bottom: calc(100% + 3px);
+    transform: translateX(-50%); border: 6px solid transparent; border-top-color: #2a231d;
+    opacity: 0; visibility: hidden; transition: opacity .12s; z-index: 10; }
+  .info:hover::after, .info:focus::after, .info:hover::before, .info:focus::before { opacity: 1; visibility: visible; }
+  .phead { border-bottom: 1.5px solid var(--line); }
+  .phead h2 { color: var(--text); }
+
+  /* ---- inputs ---- */
+  input, select { border: 1.5px solid var(--line); border-radius: var(--r-sm);
+    background: #fffefb; font-size: 15px; padding: 11px 13px; }
+  input:focus, select:focus, button:focus-visible, a:focus-visible {
+    border-color: var(--accent); box-shadow: 0 0 0 3px rgba(216,42,29,.18); }
+
+  /* ---- buttons: red & white, soft lift ---- */
+  .primary { background: var(--accent); color: #fff; border: none; border-radius: var(--r-sm);
+    box-shadow: var(--soft-sm); font-weight: 600; font-size: 16px; padding: 13px 24px; }
+  .primary:hover:not(:disabled) { filter: none; background: var(--accent-ink);
+    transform: translateY(-2px); box-shadow: var(--soft); }
+  .primary:active:not(:disabled) { transform: translateY(0); box-shadow: var(--soft-sm); }
+  .ghost { background: var(--surface); color: var(--accent); font-weight: 600;
+    border: 2px solid var(--accent); box-shadow: none; }
+  .ghost:hover:not(:disabled) { background: var(--accent); color: #fff; }
+  .ghost:active:not(:disabled) { transform: translateY(1px); }
+
+  /* ---- status pill + tags/chips ---- */
+  .pill { font-family: var(--ui); font-weight: 600; font-size: 13px; background: var(--surface);
+    color: var(--text); border: 1.5px solid var(--line); border-radius: 99px; box-shadow: var(--soft-sm); }
+  .pill.on { background: var(--surface); color: var(--accent); border-color: var(--line); }
+  .pill.off { background: var(--surface); color: var(--err); border-color: var(--line); }
+  /* ffmpeg status reads as text, not a button */
+  #ffmpeg-pill { background: none; border: none; box-shadow: none; padding: 0;
+    font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: var(--cream);
+    text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  #ffmpeg-pill.on { color: var(--cream); text-decoration-color: var(--pop); }
+  #ffmpeg-pill.off { color: var(--cream); text-decoration-color: rgba(255,243,220,.55); }
+  .tag, .chip, .count { font-family: var(--ui); font-weight: 600; }
+
+  /* ---- progress bars with funky stripes ---- */
+  .bar { height: 12px; background: var(--sunken); border: none; border-radius: 99px; }
+  .bar + .bar { margin-top: 6px; }
+  .bar > i { background: var(--accent); border-radius: 99px;
+    background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.22) 0 8px, transparent 8px 16px);
+    background-size: 32px 32px; animation: barber .6s linear infinite; }
+  .bar > i.sub { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+  @keyframes barber { to { background-position: 32px 0; } }
+  @media (prefers-reduced-motion: reduce) { .bar > i { animation: none; } }
+
+  /* ---- Queue / Files popups ---- */
+  dialog { border: none; border-radius: var(--r); box-shadow: 0 24px 60px rgba(40,4,0,.4); }
+  dialog.pop { max-width: 720px; width: 94vw; }
+  dialog.pop .pbody { padding: 18px 22px 24px; max-height: 72vh; overflow-y: auto; }
+  dialog.pop .list { max-height: none; padding: 0; }
+  dialog.pop #progress-card { border: 1.5px solid var(--line); border-radius: var(--r-sm);
+    padding: 16px; margin-bottom: 16px; box-shadow: none; }
+  .dhead { border-bottom: 1.5px solid var(--line); }
+  .dhead .filter { width: 150px; }
+  .xclose { display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 34px; height: 34px; margin: -4px -6px -4px 0; padding: 0; border: none; border-radius: 50%;
+    background: none; color: var(--text-2); font-family: var(--ui); font-size: 24px; font-weight: 400;
+    line-height: 1; cursor: pointer; transition: background .12s, color .12s; }
+  .xclose:hover { background: var(--sunken); color: var(--accent); }
+  dialog::backdrop { background: rgba(18,8,6,.5); backdrop-filter: blur(2px); }
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <header>
-    <span class="mark">Yoink<i>.</i></span>
-    <span class="tagline">Transcripts, audio, and video from YouTube playlists.</span>
-    <span class="pill" id="ffmpeg-pill">checking…</span>
+  <header class="appbar">
+    <span class="logo" aria-label="Banned Downloads">
+      <span class="logo-wm">
+        <span class="l1">banned</span>
+        <span class="l2">downloads</span>
+      </span>
+    </span>
+    <div class="navsec">
+      <div class="seclabel"><span>Grab</span></div>
+      <div class="modes" role="tablist" aria-label="Mode">
+        <button class="mtab" role="tab" data-mode="transcripts" aria-selected="true">Transcripts</button>
+        <button class="mtab" role="tab" data-mode="video" aria-selected="false">Video</button>
+        <button class="mtab" role="tab" data-mode="audio" aria-selected="false">Audio</button>
+      </div>
+    </div>
+    <div class="navsec">
+      <div class="seclabel"><span>Monitor</span></div>
+      <div class="navrow">
+        <button class="navbtn" id="open-queue">Queue<span class="navcount" id="nav-qcount" hidden>0</span></button>
+        <button class="navbtn" id="open-files">Files<span class="navcount" id="nav-fcount" hidden>0</span></button>
+      </div>
+    </div>
+    <div class="subrow">
+      <span class="tagline">Transcripts, audio &amp; video from YouTube playlists.</span>
+      <span class="pill" id="ffmpeg-pill">checking…</span>
+    </div>
   </header>
 
+  <!-- ============================================================ DOWNLOAD -->
   <div class="card card-pad">
-    <div class="tabs" role="tablist">
-      <button class="tab" role="tab" data-mode="transcripts" aria-selected="true">Transcripts</button>
-      <button class="tab" role="tab" data-mode="video" aria-selected="false">Video</button>
-      <button class="tab" role="tab" data-mode="audio" aria-selected="false">Audio</button>
-    </div>
-
     <div id="envwarn"></div>
 
     <div class="url-row">
-      <label for="url">Playlist or video URL</label>
+      <label for="url">URL</label>
       <input id="url" type="url" placeholder="https://www.youtube.com/playlist?list=…" autocomplete="off" spellcheck="false">
-      <div class="picks" id="picks"></div>
     </div>
 
     <div class="opts">
-      <div><label for="limit">Limit</label><input id="limit" type="number" min="1" placeholder="all"></div>
-      <div><label for="start">Start at</label><input id="start" type="number" min="1" placeholder="1"></div>
-      <div><label for="end">End at</label><input id="end" type="number" min="1" placeholder="last"></div>
+      <div><label for="limit">Limit <button type="button" class="info" tabindex="0" aria-label="How many videos to grab (blank = all)" data-tip="How many videos to grab (blank = all)">i</button></label><input id="limit" type="number" min="1" placeholder="all"></div>
+      <div><label for="start">Start at <button type="button" class="info" tabindex="0" aria-label="First video in the playlist to fetch" data-tip="First video in the playlist to fetch">i</button></label><input id="start" type="number" min="1" placeholder="1"></div>
+      <div><label for="end">End at <button type="button" class="info" tabindex="0" aria-label="Last video to fetch (blank = to the end)" data-tip="Last video to fetch (blank = to the end)">i</button></label><input id="end" type="number" min="1" placeholder="last"></div>
       <div id="qual-wrap" hidden>
         <label for="quality">Max quality</label>
         <select id="quality">
@@ -274,7 +475,7 @@
           <option value="360">360p</option>
         </select>
       </div>
-      <div><label for="delay">Delay (s)</label><input id="delay" type="number" min="0" step="0.5" value="4"></div>
+      <div><label for="delay">Delay (s) <button type="button" class="info" tabindex="0" aria-label="Pause between videos so YouTube doesn't rate-limit you" data-tip="Pause between videos, so YouTube doesn't rate-limit you">i</button></label><input id="delay" type="number" min="0" step="0.5" value="4"></div>
     </div>
 
     <div class="folder">
@@ -294,46 +495,53 @@
       <span class="hint" id="hint"></span>
     </div>
   </div>
-
-  <div class="card card-pad" id="progress-card" hidden>
-    <div id="banner"></div>
-    <div class="prog-head">
-      <span class="prog-title" id="ptitle">—</span>
-      <span class="prog-nums" id="pcount"></span>
-    </div>
-    <div class="bar"><i id="pbar"></i></div>
-    <div class="bar" id="subbar-wrap" hidden><i class="sub" id="subbar"></i></div>
-    <details class="logbox" id="logbox">
-      <summary>Log</summary>
-      <pre class="log" id="log"></pre>
-    </details>
-  </div>
-
-  <div class="grid">
-    <div class="card">
-      <div class="phead">
-        <h2>Queue</h2>
-        <span class="count" id="qcount" hidden></span>
-      </div>
-      <div class="list" id="queue"><div class="empty">Nothing queued yet.</div></div>
-    </div>
-    <div class="card">
-      <div class="phead">
-        <h2>Files</h2>
-        <span class="count" id="fcount" hidden></span>
-        <span class="spacer"></span>
-        <input class="filter" id="ffilter" type="search" placeholder="Filter…" autocomplete="off">
-        <button class="link" id="refresh">Refresh</button>
-      </div>
-      <div class="list" id="files"><div class="empty">Loading…</div></div>
-    </div>
-  </div>
 </div>
+
+<!-- =============================================================== QUEUE popup -->
+<dialog id="queue-dialog" class="pop">
+  <div class="dhead">
+    <h3>Queue</h3>
+    <span class="count" id="qcount" hidden></span>
+    <span class="spacer"></span>
+    <button class="xclose" data-close="queue-dialog" aria-label="Close">&times;</button>
+  </div>
+  <div class="pbody">
+    <div id="progress-card" hidden>
+      <div id="banner"></div>
+      <div class="prog-head">
+        <span class="prog-title" id="ptitle">—</span>
+        <span class="prog-nums" id="pcount"></span>
+      </div>
+      <div class="bar"><i id="pbar"></i></div>
+      <div class="bar" id="subbar-wrap" hidden><i class="sub" id="subbar"></i></div>
+      <details class="logbox" id="logbox">
+        <summary>Log</summary>
+        <pre class="log" id="log"></pre>
+      </details>
+    </div>
+    <div class="list" id="queue"><div class="empty">Nothing queued yet — start a download.</div></div>
+  </div>
+</dialog>
+
+<!-- =============================================================== FILES popup -->
+<dialog id="files-dialog" class="pop">
+  <div class="dhead">
+    <h3>Files</h3>
+    <span class="count" id="fcount" hidden></span>
+    <span class="spacer"></span>
+    <input class="filter" id="ffilter" type="search" placeholder="Filter…" autocomplete="off">
+    <button class="link" id="refresh">Refresh</button>
+    <button class="xclose" data-close="files-dialog" aria-label="Close">&times;</button>
+  </div>
+  <div class="pbody">
+    <div class="list" id="files"><div class="empty">Loading…</div></div>
+  </div>
+</dialog>
 
 <dialog id="viewer">
   <div class="dhead">
     <h3 id="vtitle"></h3>
-    <button class="ghost sm" id="vclose">Close</button>
+    <button class="xclose" id="vclose" aria-label="Close">&times;</button>
   </div>
   <div class="dbody" id="vbody"></div>
 </dialog>
@@ -365,12 +573,23 @@ const outDir = () => $("out").value.trim();
 /* ------------------------------------------------------------- mode */
 function setMode(m) {
   mode = m;
-  document.querySelectorAll(".tab").forEach(t =>
+  document.querySelectorAll(".mtab").forEach(t =>
     t.setAttribute("aria-selected", String(t.dataset.mode === m)));
   $("go").textContent = MODES[m].btn;
   $("hint").textContent = MODES[m].hint;
   $("delay").value = MODES[m].delay;
   $("qual-wrap").hidden = (m !== "video");
+}
+
+/* ---------------------------------------------------------- popups */
+const NAV_OF = { "queue-dialog": "open-queue", "files-dialog": "open-files" };
+function openDialog(id) { const d = $(id); if (!d.open) d.showModal(); if (NAV_OF[id]) $(NAV_OF[id]).classList.add("is-open"); }
+function closeDialog(id) { const d = $(id); if (d.open) d.close(); }
+Object.keys(NAV_OF).forEach(id => $(id).addEventListener("close", () => $(NAV_OF[id]).classList.remove("is-open")));
+function setNavCount(id, n) {
+  const el = $(id);
+  el.hidden = !n;
+  el.textContent = n;
 }
 
 /* ----------------------------------------------------------- config */
@@ -382,7 +601,7 @@ function renderDirMeta(tag) {
   else if (dirty) bits.push(`<span class="tag new">this run only</span>`);
   bits.push(`<code>${esc(dirty ? typed : (cfg.resolved || ""))}</code>`);
   if (!dirty && cfg.resolved && !cfg.exists) bits.push(`<span class="tag new">will be created</span>`);
-  if (cfg.env_override) bits.push(`<span class="tag new">YOINK_OUT overrides this</span>`);
+  if (cfg.env_override) bits.push(`<span class="tag new">BANNED_OUT overrides this</span>`);
   $("dirmeta").innerHTML = bits.join(" ");
 }
 
@@ -430,6 +649,7 @@ async function start() {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
   });
   $("progress-card").hidden = false;
+  openDialog("queue-dialog");
   if (!res.ok) {
     const j = await res.json().catch(() => ({}));
     $("banner").innerHTML = `<div class="banner err">${esc(j.error || "Could not start.")}</div>`;
@@ -477,6 +697,7 @@ async function poll() {
   $("log").textContent = s.log.map(l => l.message).join("\n");
   $("log").scrollTop = $("log").scrollHeight;
 
+  setNavCount("nav-qcount", s.items.length);
   if (s.items.length) {
     $("qcount").hidden = false;
     $("qcount").textContent = `${done}/${s.items.length}`;
@@ -499,6 +720,7 @@ function renderFiles() {
 
   $("fcount").hidden = false;
   $("fcount").textContent = q ? `${shown.length}/${allFiles.length}` : String(allFiles.length);
+  setNavCount("nav-fcount", allFiles.length);
 
   if (!allFiles.length) {
     $("files").innerHTML = `<div class="empty">Nothing here yet.</div>`; return;
@@ -529,8 +751,14 @@ async function loadFiles() {
 }
 
 /* ----------------------------------------------------------- events */
-document.querySelectorAll(".tab").forEach(t =>
+document.querySelectorAll(".mtab").forEach(t =>
   t.addEventListener("click", () => setMode(t.dataset.mode)));
+$("open-queue").addEventListener("click", () => openDialog("queue-dialog"));
+$("open-files").addEventListener("click", () => { openDialog("files-dialog"); loadFiles(); });
+document.querySelectorAll("[data-close]").forEach(b =>
+  b.addEventListener("click", () => closeDialog(b.dataset.close)));
+["queue-dialog", "files-dialog"].forEach(id =>
+  $(id).addEventListener("click", (e) => { if (e.target === $(id)) $(id).close(); }));
 
 $("files").addEventListener("click", async (e) => {
   const name = e.target.dataset.view;
@@ -566,20 +794,6 @@ $("reveal").addEventListener("click", async () => {
   }
 });
 
-fetch("/api/picks").then(r => r.json()).then(d => {
-  if (!d.picks || !d.picks.length) return;
-  $("picks").innerHTML = `<span class="picks-label">DeepLearning.AI</span>` +
-    d.picks.map(p =>
-      `<button class="pick" data-url="${esc(p.url)}">${esc(p.title)}</button>`).join("");
-}).catch(() => {});
-
-$("picks").addEventListener("click", (e) => {
-  const u = e.target.dataset.url;
-  if (!u) return;
-  $("url").value = u;
-  $("url").focus();
-});
-
 fetch("/api/env").then(r => r.json()).then(e => {
   const p = $("ffmpeg-pill");
   p.textContent = e.ffmpeg ? "ffmpeg ready" : "no ffmpeg";
@@ -596,6 +810,7 @@ loadConfig().then(loadFiles);
 poll().then(() => {
   if (!$("stop").disabled) {
     $("progress-card").hidden = false;
+    openDialog("queue-dialog");
     polling = setInterval(poll, 700);
   }
 });

@@ -162,6 +162,7 @@ def run_download(
             "noprogress": True,
             "ignoreerrors": False,
             "retries": 3,
+            "socket_timeout": 30,
         }
         if merge_to:
             ydl_opts["merge_output_format"] = merge_to
@@ -209,7 +210,7 @@ def main():
     parser.add_argument("--end", type=int, default=None, help="1-based position to stop at (inclusive)")
     parser.add_argument(
         "--out", default=default_out(),
-        help="Output directory (default: the folder configured in yoink.config.json)",
+        help="Output directory (default: the folder configured in banned.config.json)",
     )
     parser.add_argument(
         "--quality", type=int, default=None,

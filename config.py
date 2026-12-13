@@ -1,12 +1,13 @@
 """
-Persistent settings for Yoink, shared by the web UI and the CLI scripts.
+Persistent settings for Banned Downloads, shared by the web UI and the CLI
+scripts.
 
 Stored as JSON next to the code so a single local install has one place to
 change the download folder. Precedence, highest first:
 
     1. an explicit --out flag / "out" field in an API request
-    2. the YOINK_OUT environment variable
-    3. out_dir in yoink.config.json (what the UI's "Save as default" writes)
+    2. the BANNED_OUT environment variable
+    3. out_dir in banned.config.json (what the UI's "Save as default" writes)
     4. "downloads"
 """
 
@@ -15,7 +16,7 @@ import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
-CONFIG_PATH = BASE_DIR / "yoink.config.json"
+CONFIG_PATH = BASE_DIR / "banned.config.json"
 FALLBACK_OUT = "downloads"
 
 
@@ -28,7 +29,7 @@ def load_config() -> dict:
             data = {}  # unreadable or hand-edited into invalid JSON; use defaults
     if not isinstance(data, dict):
         data = {}
-    data.setdefault("out_dir", os.environ.get("YOINK_OUT") or FALLBACK_OUT)
+    data.setdefault("out_dir", os.environ.get("BANNED_OUT") or FALLBACK_OUT)
     return data
 
 
@@ -41,7 +42,7 @@ def save_config(**changes) -> dict:
 
 def default_out() -> str:
     """The configured download folder, as written (may be relative)."""
-    return os.environ.get("YOINK_OUT") or load_config()["out_dir"]
+    return os.environ.get("BANNED_OUT") or load_config()["out_dir"]
 
 
 def resolve_out(out=None) -> Path:

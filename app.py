@@ -1,5 +1,6 @@
 """
-Yoink -- local web UI for grabbing YouTube transcripts, audio, and video.
+Banned Downloads -- local web UI for grabbing YouTube transcripts, audio, and
+video.
 
 Run:
     python app.py
@@ -12,7 +13,7 @@ in memory, so the browser polls /api/status for progress.
 Environment:
     HOST          interface to bind (default 127.0.0.1, localhost only)
     PORT          port to serve on (default 5000)
-    YOINK_TOKEN   if set, every request must present this token -- required
+    BANNED_TOKEN  if set, every request must present this token -- required
                   before exposing the app beyond localhost, since anyone who
                   can reach it can start downloads onto this machine and read
                   files from the output folder
@@ -37,7 +38,7 @@ from fetch_playlist_transcripts import run_fetch
 
 BASE_DIR = Path(__file__).resolve().parent
 UNAVAILABLE_MARKER = "[TRANSCRIPT UNAVAILABLE"
-TOKEN = os.environ.get("YOINK_TOKEN") or None
+TOKEN = os.environ.get("BANNED_TOKEN") or None
 
 app = Flask(__name__)
 
@@ -46,14 +47,14 @@ app = Flask(__name__)
 
 @app.before_request
 def _require_token():
-    """Gate every request when YOINK_TOKEN is set. Unset (the local default)
+    """Gate every request when BANNED_TOKEN is set. Unset (the local default)
     leaves the app open, which is fine on 127.0.0.1 and not fine anywhere else."""
     if not TOKEN:
         return None
     supplied = (
         request.args.get("token")
-        or request.headers.get("X-Yoink-Token")
-        or request.cookies.get("yoink_token")
+        or request.headers.get("X-Banned-Token")
+        or request.cookies.get("banned_token")
     )
     if supplied and hmac.compare_digest(supplied, TOKEN):
         return None
@@ -66,7 +67,7 @@ def _persist_token(resp):
     the polling requests and download links work without carrying it along."""
     if TOKEN and request.args.get("token") and resp.status_code < 400:
         resp.set_cookie(
-            "yoink_token", TOKEN, httponly=True, samesite="Lax", max_age=86400
+            "banned_token", TOKEN, httponly=True, samesite="Lax", max_age=86400
         )
     return resp
 
@@ -326,7 +327,7 @@ def api_config_get():
         "resolved": str(resolved),
         "exists": resolved.is_dir(),
         "folders": list_subfolders(),
-        "env_override": bool(os.environ.get("YOINK_OUT")),
+        "env_override": bool(os.environ.get("BANNED_OUT")),
     })
 
 
@@ -336,9 +337,9 @@ def api_config_set():
     out = (data.get("out_dir") or "").strip()
     if not out:
         return jsonify({"error": "Enter a folder."}), 400
-    if os.environ.get("YOINK_OUT"):
+    if os.environ.get("BANNED_OUT"):
         return jsonify({
-            "error": "YOINK_OUT is set in the environment and overrides the saved "
+            "error": "BANNED_OUT is set in the environment and overrides the saved "
                      "folder. Unset it to change the default here."
         }), 409
 
@@ -447,16 +448,16 @@ if __name__ == "__main__":
     if TOKEN:
         url += f"?token={TOKEN}"
 
-    print(f"\n  Yoink running at {url}")
+    print(f"\n  Banned Downloads running at {url}")
     if TOKEN:
-        print("  Token auth is ON — requests need ?token=... or an X-Yoink-Token header.")
+        print("  Token auth is ON — requests need ?token=... or an X-Banned-Token header.")
     elif not local_only:
         # Binding beyond localhost with no token means anyone who can route to
         # this port can queue downloads here and read the output folder.
         print(
             f"\n  !! Bound to {host} with NO token. Anyone who can reach this port can\n"
             f"  !! start downloads on this machine and read your output folder.\n"
-            f"  !! Restart with a token:  YOINK_TOKEN={secrets.token_urlsafe(16)} HOST={host} python app.py"
+            f"  !! Restart with a token:  BANNED_TOKEN={secrets.token_urlsafe(16)} HOST={host} python app.py"
         )
     print("  Press Ctrl+C to stop.\n")
 
